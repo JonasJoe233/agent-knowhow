@@ -1,194 +1,181 @@
-# skill-creator
+# Agent Knowhow
 
-*[English](README.md)*
+**让 Agent 复用做过的经验。**
 
-**一个让 agent skill 每跑一次就变强一点的工作台。**
+一个 Claude Code 插件。
+它把任务中的发现与纠正整理成知识。
+后续任务可以继续使用这些知识。
+技能规则的更新经过评估和你的审阅。
 
-多数 agent 的用法是把每次执行当一次性消耗品：agent 干活，你纠正它，纠正留在一份没人再读的聊天记录里，三周后你再纠正同一件事。这个仓库是我给这件事的答案——四层循环：原始执行轨迹被归档，蒸馏进一份持续维护的知识库，再编译回可执行的 skill，任何改动上线前先过评测门控。
+[English](README.md) · [从一个已有技能开始](#从一个已有技能开始) · [经验如何保留](#经验如何保留) · [一起改进](#一起改进)
 
-这套机制在本仓库里从 `2026-06-08` 起就在跑，`git log --reverse` 就是凭证。2026 年 8 月，Google Research 发布了 [WikiSkill](https://arxiv.org/abs/2608.27454)，把非常接近的一套分层形式化了。下面的[对照章节](#与-wikiskillgoogle-research2026的关系)逐层比对了两者，也点出唯一一处实质差异。
+![保存纠正与来源，整理成 wiki，在新会话核验是否复用。](skills/skill-creator/assets/images/experience-loop.png)
 
----
+## 谁适合用
+
+你已经用 Claude Code 做重复工作。
+例如周报、发布说明、研究或代码审阅。
+你希望下一次任务复用上次的经验。
+你也希望这些知识保存在自己的文件里。
 
 ## 安装
 
-本仓库既是一个 Claude Code 插件，也是它自己的 marketplace。在 Claude Code 里：
+在 Claude Code 中输入：
 
-```
+```text
 /plugin marketplace add JonasJoe233/skill-creator
 /plugin install skill-creator@skill-creator-marketplace
 ```
 
-装好后 `skill-creator` skill 即可用，（可选的）同步 hook 也随之注册。同步层**默认关闭**，开启方式见 [同步层](#同步层可选默认关闭)。
+插件展示名为 **Agent Knowhow**。
+仓库名和安装标识沿用 `skill-creator`。
+已有安装可以继续使用。
+远端 Git 同步默认关闭。
+已有技能需要先接入经验保留步骤。
 
----
+## 从一个已有技能开始
 
-## 它解决什么问题
+选一个你经常使用的技能。
+替换下面的技能名称，再发给 Claude Code：
 
-三种失效模式，都是我在做这套东西之前踩过的：
-
-1. **教训会蒸发。** 一次执行发现了不显然的东西——某个接口的怪脾气、一个真正管用的阈值、一句让模型不再打太极的措辞。没有地方放，这个发现就随会话一起死掉。
-2. **指令只会向上堆。** 每条教训都往 skill 文件后面追加，最后变成 900 行结疤组织，模型反而不读真正重要的那几段。
-3. **改完不知道有没有变好。** 你重写了一版，感觉更好，但没有证据。下一次重写又把上一次推翻。
-
-分四层，是为了把只有一个文件时必然被搅在一起的几件事拆开。
-
----
-
-## 四层结构
-
-```
-skill-name/
-├── raw/                    # 第 1 层 —— 只追加的执行归档
-│   └── YYYY-MM-DD_主题/
-│       ├── input.md        #   这次被要求做什么
-│       ├── summary.md      #   这次的 3–5 条发现
-│       └── <产物>          #   产出文件的副本
-├── wiki.md                 # 第 2 层 —— 蒸馏后的知识，由模型维护，禁止手改
-├── SKILL.md                # 第 3 层 —— agent 实际加载的可执行 skill
-└── <workspace>/            # 第 4 层 —— 评测运行、benchmark、A/B 对比
-    └── iteration-N/
-        └── eval-<名称>/
-            ├── with_skill/ | old_skill/
-            └── without_skill/
+```text
+使用 skill-creator 技能，为我的 [技能名称] 加入经验沉淀。
+保留原有功能。
+保存任务中的发现、纠正和来源。
+维护 wiki，在下次任务前读取有用的经验。
+先展示拟议改动，再由我确认应用。
+保持远端 Git 同步关闭。
 ```
 
-| 层 | 写入策略 | 谁维护 | 为什么必须单独一层 |
-|---|---|---|---|
-| `raw/` | 只追加，不修改 | 执行本身 | 证据必须不可变，否则回归无从追溯 |
-| `wiki.md` | 认识变了就重写 | 模型，跨多次执行 | 知识需要被「合并」，也就是覆盖——和证据的策略正好相反 |
-| `SKILL.md` | 谨慎编辑，控制在 500 行内 | 我拍板，模型起草 | 可执行层是预算，不是垃圾场 |
-| 评测门控 | 每轮迭代一份，可丢弃 | 子 Agent + 一个人读 diff | 没有对照的改动只是猜测 |
+接入后，用这个技能完成一次真实任务。
+如果你纠正了它，就告诉它：
 
-加载顺序和分层同样重要：`SKILL.md` 的元数据常驻上下文（约 100 词），正文在触发时加载，捆绑资源只在流程走到时才读。`raw/` 从不进上下文——它的用途是让模型在编译 wiki 时去查，而不是随身背着。
+```text
+把这次纠正保存到这个技能的归档和 wiki。
+保留旧证据，写明它替代哪条结论。
+```
 
----
+再开一个**新会话**，用该技能做相似任务。
+让 Agent 引用旧经验的来源。
+检查产出是否应用了这条经验。
 
-## 与 WikiSkill（Google Research，2026）的关系
+第一次验收看两件事：来源可查，产出有用。
+如果它还犯同样的错，就保留失败记录。
+再检查技能的读取步骤和经验适用范围。
 
-![设计来源：从 LLM Wiki 到 Skill 知识图谱](assets/images/skill-knowledge-graph-system.svg)
+你可以先试一次周报。
+例如第一次把累计值误当成了本周变化。
+保存正确的日期窗口和计算规则。
+下一次核对计算结果，并检查引用来源。
+这是试用示例，尚无实测成功率。
 
-这张图画于 2026-06-08，是这套四层结构最初的设计来源——把 Karpathy 关于 LLM wiki 的构想映射到 coding agent 的 skill 系统上。
+## 可以怎么说
 
-[WikiSkill: Compiling Agent Experience into Persistent Knowledge for Skill Evolution](https://arxiv.org/abs/2608.27454)（Tang、Rashtchian、Ferng、Tomkins、Juan、Vu，Google Research，2026 年 8 月）的核心主张是：把原始经验、累积知识、可执行 skill 三者分开，skill 演化的效果更好；而那份持续维护的 wiki 是出力最多的部件——他们的消融实验显示，去掉它效果就掉。
+- **“给这个技能加入经验沉淀。”** 保留工作流，补归档和读取步骤。
+- **“保存这次纠正，供下次任务复用。”** 保存来源和原因，更新 wiki。
+- **“根据过去的执行记录改进这个技能。”** 先查证据，再评估规则改动。
+- **“这条经验还能给哪个技能使用？”** 根据主题和数据依赖发现关联。
+- **“把这套工作流做成技能。”** 整理已用过的步骤，再检查触发效果。
 
-这和本仓库押的是同一个注，只是我从实践方向独立走到这里：我想解决的是别再重复教同一件事，不是刷 benchmark。
+[经验沉淀指南](skills/skill-creator/references/experience-retention.md)描述前两条入口。
+[技能主文件](skills/skill-creator/SKILL.md)保留创建与评估流程。
 
-| WikiSkill | 本仓库 | 对应关系 |
+## 经验如何保留
+
+执行归档保存原始证据。
+wiki 整理当前知识，并指向来源。
+技能在任务前读取有用的知识。
+规则更新经过评估，再由你决定是否应用。
+
+不同写入策略分别管理。
+文件保存在本地，使用 Markdown 和 Git。
+
+| 文件或工具 | 用途 |
+|---|---|
+| `raw/YYYY-MM-DD_主题/` | 保存输入、发现、来源和产出。新纠正指向旧证据。 |
+| `wiki.md` | 整理经验，标出当前结论及其来源。 |
+| `SKILL.md` | 定义工作流和知识读取步骤，控制指令体积。 |
+| `meta.md` 与 `discover.py` | 按主题、业务范围和数据依赖发现关联技能。 |
+| 评估查看器 | 对照规则改动前后的产出，供你审阅。 |
+
+关联脚本返回文件位置。
+技能的读取步骤决定要查哪些经验。
+先读 wiki，需要证据时再查 raw。
+
+你可以查看、编辑和迁移这些知识。
+保存知识不会重新训练模型。
+经验仍可能出错，也可能未被正确应用。
+因此需要保留证据，并核对后续产出。
+评估支持结构断言和基线对照。
+技能更新仍由人审阅。
+
+## 可选 Git 备份
+
+本地经验保留不要求远端仓库。
+可选同步钩子可以提交并推送技能文件。
+用户主动开启后，钩子才会运行。
+
+在 Claude Code 的插件配置中设置选项。
+支持的版本也会在 `/config` 中展示选项。
+
+| 选项 | 默认值 | 用途 |
 |---|---|---|
-| 原始执行经验 | `raw/YYYY-MM-DD_主题/` 归档 | 直接对应 |
-| 持续知识库（wiki） | `wiki.md`，模型维护，跨次索引 + 累积观察 | 直接对应 |
-| 可执行 skill | `SKILL.md` + `scripts/` + `references/` | 直接对应 |
-| 持续把经验合并进 wiki | 归档是每个 skill 工作流的强制最后一步 | 直接对应 |
-| 由验证集分数决定 skill 是否更新 | 由评测断言**加上我的判断**决定 | **不同** |
+| `syncEnabled` | `false` | 开启 Git 同步钩子。 |
+| `skillsDir` | `~/.claude/skills` | 指定需要管理的技能目录。 |
+| `proxy` | 空 | Git 联网的可选代理。 |
+| `keychainItem` | 空 | 环境变量未提供 `GH_TOKEN` 时的可选钥匙串条目。 |
 
-**必须说清的差异：** WikiSkill 把环闭上了——验证集分数自动决定更新后的 skill 是否取代现役版本。我的门控里坐着一个人。这不是因为自动化没必要，而是因为我单个 skill 的样本量是个位数、也没有带标准答案的验证集，自动分数只会是伪装成证据的噪声。所以这里跑的是自进化的前半段，后半段刻意留在手动，等数据足够支撑再闭。
+现有编辑钩子会暂存所属仓库的改动。
+随后提交，并在存在上游分支时推送。
+推送前可能运行 `git pull --rebase`。
+会话开始时的扫描补收 raw 产物。
+raw 之外的改动只报告。
 
-另一处差异也值得点明：论文优化的是有可判定答案的 benchmark 任务；我的 skill 大多产出文档、表格、图，「对不对」有一部分是品味。所以这里的评测只量客观项（结构、公式错误、模板保真、触发准确率），其余交给并排对比的查看器让人读，而不是假装打分器能给散文打分。
+如果启用同步，就使用独立的技能仓库。
+启用前查看[同步脚本](scripts/)。
+凭据通过子进程环境传入。
 
----
+## 开发者验证
 
-## 循环怎么跑
+辅助脚本需要 Python 3.10+ 和 PyYAML。
+触发优化还需要 `claude` CLI。
+基线对照需要子 Agent。
+单次运行不能证明技能改进。
 
-1. **捕获意图。** 通常工作流已经在对话里发生过了——把用过的工具、步骤顺序、用户纠正过的每一处提取出来，然后确认缺口，而不是自己编。
-2. **按固定规范起草 skill：** frontmatter 里写中英双语触发词，并明确区分「直接执行」和「先确认」；正文第一节是目录文件索引表；归档步骤写进工作流的最后一步。
-3. **并行跑评测。** 每个测试用例同时起两个子 Agent，一个带 skill、一个不带（或对照上一版的快照），同一 turn 内启动，让它们同时结束。断言在运行期间起草。
-4. **评分、聚合、把 diff 摊开看。** 客观断言由 grader 子 Agent 打分；再过一遍分析师视角，找聚合统计掩盖掉的模式。
-5. **从反馈里泛化，而不是打补丁。** skill 文件里出现 `ALWAYS`、`NEVER` 一律当黄旗看——它通常意味着没把理由讲清楚。
-6. **归档并编译。** `raw/` 收这次的输入和发现，`wiki.md` 重写以吸收它们。这一步是强制的，不是加分项——它才是让下一次执行起点更高的原因。
-7. **最后优化 description。** description 是决定 skill 会不会被触发的唯一开关：20 条该触发/不该触发的查询，然后针对生产环境同一个模型跑优化循环。
-
-## 快速开始
+在仓库根目录运行：
 
 ```bash
-# 辅助脚本和 skill 放在一起
-cd skills/skill-creator
-
-# 对某个 skill 做结构体检
-python -m scripts.quick_validate <path/to/skill>
-
-# 看相关 skill 之间的主题重叠（默认 ~/.claude/skills）
-python3 scripts/discover.py <skill-name> --skills-dir ~/.claude/skills
-
-# 把一轮迭代聚合成 benchmark
-python -m scripts.aggregate_benchmark <workspace>/iteration-1 --skill-name <name>
-
-# 打开这轮迭代的评审查看器
-python eval-viewer/generate_review.py <workspace>/iteration-1 \
-  --skill-name <name> --benchmark <workspace>/iteration-1/benchmark.json
+python3 skills/skill-creator/scripts/quick_validate.py skills/skill-creator
+python3 -m unittest discover -s tests -v
 ```
 
-需要 Python 3.10+；description 优化循环需要 `claude` CLI。并行评测需要子 Agent，没有子 Agent 时会降级为顺序执行、不带 baseline。
+查看技能关联：
 
-## 目录结构
-
-```
-skill-creator/                       # 仓库 = 插件 + 自带 marketplace
-├── .claude-plugin/
-│   ├── plugin.json                  # 清单 + userConfig（同步选项）
-│   └── marketplace.json             # 让本仓库可作为 marketplace 安装
-├── skills/
-│   └── skill-creator/               # skill 本体
-│       ├── SKILL.md                 # 整个体系里所有 skill 都要遵守的规范
-│       ├── meta.md                  # 主题与数据声明，供跨 skill 关联发现
-│       ├── wiki.md                  # 积累教训（起始模板）
-│       ├── agents/                  # grader / comparator / analyzer 子 agent 指令
-│       ├── scripts/                 # quick_validate、discover、run_eval、run_loop 等
-│       ├── references/schemas.md    # evals.json / grading.json 的结构约定
-│       └── eval-viewer/             # 本地 HTML 评审界面
-├── hooks/hooks.json                 # 注册（可选的）同步 hook
-└── scripts/                         # 同步层（默认关闭）
-    ├── _synclib.py                  # 共享的配置/git/凭证助手
-    ├── skill-autopush.py            # PostToolUse：commit+push 改动的 skill
-    ├── skill-sweep.py               # SessionStart worker：补归档 raw/
-    └── skill-sweep-launch.py        # SessionStart 入口：带出摘要 + detach worker
+```bash
+python3 skills/skill-creator/scripts/discover.py your-skill --skills-dir ~/.claude/skills
 ```
 
-## 同步层（可选，默认关闭）
+校验器支持本项目使用的 `tags` 扩展。
+它会拒绝格式错误的标签列表。
+评估数据格式见 [schemas](skills/skill-creator/references/schemas.md)。
+对照产出可用[评估查看器](skills/skill-creator/eval-viewer/)。
 
-第 1 层（`raw/`）只有真正离开你的笔记本才算持久。插件带了一个小的自动化层，把 skill 改动 commit 到 git 并替你 push——补上「一次运行把发现归档在本地、却从没到远端」的缺口。
+## 一起改进
 
-两个 hook，**不开启就不生效**：
+从你重复使用的工作流开始。
+提供一个脱敏的经验复用例子。
+说明第一次纠正了什么。
+再说明保存了什么，以及下一次是否用上。
 
-- **PostToolUse（`Write|Edit`）**：你改动 skills 目录下的文件时，在最近的 git 仓里 commit，若该分支配了 upstream 就 push。
-- **SessionStart**：一个快速、detach 到后台的清扫，捕获 skill 用脚本生成、从不触发编辑 hook 的文件。保守规则：只自动 commit skill 的 `raw/` 目录下的改动；其余只报告、不动。
+复用失败的例子也有价值。
+它能帮助定位捕获、整理或读取的问题。
+你可以提交 [Issue](https://github.com/JonasJoe233/skill-creator/issues) 或 PR。
+不要提交凭据、用户归档和私有工作数据。
 
-在 `/plugin` → 本插件 → config 里开启和配置，或改清单的 `userConfig`：
+## 来源
 
-| 选项 | 默认 | 含义 |
-|---|---|---|
-| `syncEnabled` | `false` | 总开关。关=hook 自退、零副作用。 |
-| `skillsDir` | `~/.claude/skills` | 同步层唯一会碰的目录。 |
-| `proxy` | `""` | git 联网操作的可选 HTTP(S) 代理。 |
-| `keychainItem` | `""` | 环境里没有 `GH_TOKEN` 时，从该 macOS 钥匙串条目读取。 |
-
-**git 布局自动识别**，无需策略开关：`skillsDir` 本身是 git 仓就单仓统管；每个 skill 子目录各自是仓就各自同步。凭证优先读 `GH_TOKEN` 环境变量（跨平台），钥匙串条目是 macOS 可选兜底。token 只经子进程环境传递，绝不写进命令参数或日志。
-
-> **安全提示**：插件 hook 在插件启用那一刻就对每个匹配事件在你机器上运行——不只在 skill 被调用时。所以同步层默认关闭、`matcher` 收紧到 `Write|Edit`。开启前请先读 `scripts/*.py`，它刻意保持精简。
-
-## 设计取舍
-
-**为什么 wiki 由模型维护、禁止手改。** 我一手改，它就从 agent 的记忆变成我的笔记，模型也不再把它当可信来源。合并是模型的活，我的活是门控。
-
-**为什么 `raw/` 只追加。** 它是唯一能证明「这次改动带来了回归」的一层。如果执行记录可以被改写，审计链就只是装饰。
-
-**为什么每个 skill 都要在 `meta.md` 里声明主题。** 共享主题的 skill 往往需要一起改；关联发现脚本把这些对子显式列出来，改一个时会提醒去看另一个，而不是让两者悄悄漂移。
-
-**如果重做我会改什么。** 门控是真正有意思的边界：给每个 skill 攒够带标注的用例，让分数能拍板——至少对产出客观可判定的那批 skill 先做到。这一步才是把「辅助演化」变成「自动演化」的分水岭。
-
-## 给现有 skill 加归档
-
-给一个已经存在的 skill 补归档，最小可行配置是两步：建一个 `raw/` 目录、建一个空的 `wiki.md`；
-然后在该 skill 的 `SKILL.md` 末尾加一节收尾步骤，写明先建当日归档目录并写入两份说明——`input.md`
-记这次被要求做什么，`summary.md` 记 3-5 条发现——再读取 `wiki.md` 更新索引与跨次积累。
-
-要顺带接进跨 skill 关联发现，再补一个 `meta.md`，声明这个 skill 的主题、产品范围、产出与消费的数据。
-主题里写具体的词：「报告」「文档」这类泛词会把重叠分数抬虚，把不相关的 skill 也拉进上下文。配好后跑一次
-关联发现看结果，再跑验收脚本——退出码为零才算过，这是判卷标准而不是建议。
-
-## 致谢
-
-四层分离的思路受 Andrej Karpathy 关于 agent 应当累积持久知识、而不是每次会话冷启动的公开讨论影响，也与 [WikiSkill](https://arxiv.org/abs/2608.27454)（Google Research，2026）收敛到同一套分层——后者从研究侧给出了这套分层的实证依据。
+基于 Anthropic 官方 [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) 改造。
+持久知识的设计受 Karpathy [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 启发。
 
 ## 许可
 

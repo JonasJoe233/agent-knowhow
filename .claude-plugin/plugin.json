@@ -1,8 +1,8 @@
 {
   "name": "skill-creator",
-  "version": "1.0.0",
-  "displayName": "Skill Creator",
-  "description": "A workbench for building Claude Code agent skills that get better every run: the four-layer raw/wiki/SKILL/eval loop, cross-skill topic discovery, and an opt-in git sync layer that archives and backs up skill changes automatically.",
+  "version": "1.1.0",
+  "displayName": "Agent Knowhow",
+  "description": "Keep the lessons. Reuse them next time. Retain task findings and corrections as local knowledge, reuse them across runs and related skills, and review skill changes with evaluations.",
   "author": {
     "name": "Jonas",
     "url": "https://github.com/JonasJoe233"
@@ -10,27 +10,40 @@
   "homepage": "https://github.com/JonasJoe233/skill-creator",
   "repository": "https://github.com/JonasJoe233/skill-creator",
   "license": "MIT",
-  "keywords": ["skill", "skill-authoring", "agent-skills", "eval", "knowledge-base", "git-sync"],
+  "keywords": [
+    "agent-memory",
+    "experience-retention",
+    "agent-skills",
+    "claude-code",
+    "knowledge-reuse",
+    "skill-evolution",
+    "evaluation",
+    "git-sync"
+  ],
   "userConfig": {
     "syncEnabled": {
       "type": "boolean",
       "default": false,
-      "description": "Enable the git sync layer (auto-commit skill edits on Write/Edit, push if an upstream is configured, and a SessionStart sweep for script-generated files). OFF by default: once enabled these hooks run every session, so opt in deliberately."
+      "description": "Enable the git sync layer (auto-commit skill edits on Write/Edit, push if an upstream is configured, and a SessionStart sweep for script-generated files). OFF by default: once enabled these hooks run every session, so opt in deliberately.",
+      "title": "Enable optional Git sync"
     },
     "skillsDir": {
       "type": "string",
       "default": "~/.claude/skills",
-      "description": "Directory that holds your skills. The sync layer only ever reads/commits files under this path."
+      "description": "Directory that holds your skills. The sync layer only ever reads/commits files under this path.",
+      "title": "Your skills directory"
     },
     "proxy": {
       "type": "string",
       "default": "",
-      "description": "Optional HTTP(S) proxy URL for git network operations (e.g. corporate egress). Empty means direct connection."
+      "description": "Optional HTTP(S) proxy URL for git network operations (e.g. corporate egress). Empty means direct connection.",
+      "title": "Optional Git proxy"
     },
     "keychainItem": {
       "type": "string",
       "default": "",
-      "description": "macOS Keychain generic-password item name to read GH_TOKEN from when GH_TOKEN is not already in the environment. Optional; macOS only."
+      "description": "macOS Keychain generic-password item name to read GH_TOKEN from when GH_TOKEN is not already in the environment. Optional; macOS only.",
+      "title": "Optional macOS Keychain item"
     }
   }
 }

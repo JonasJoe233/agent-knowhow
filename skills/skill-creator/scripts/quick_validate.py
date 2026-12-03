@@ -39,7 +39,7 @@ def validate_skill(skill_path):
         return False, f"Invalid YAML in frontmatter: {e}"
 
     # Define allowed properties
-    ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility'}
+    ALLOWED_PROPERTIES = {'name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility', 'tags'}
 
     # Check for unexpected properties (excluding nested keys under metadata)
     unexpected_keys = set(frontmatter.keys()) - ALLOWED_PROPERTIES
@@ -48,6 +48,15 @@ def validate_skill(skill_path):
             f"Unexpected key(s) in SKILL.md frontmatter: {', '.join(sorted(unexpected_keys))}. "
             f"Allowed properties are: {', '.join(sorted(ALLOWED_PROPERTIES))}"
         )
+
+    # tags is a project extension used by the shipped skill and authoring spec.
+    # Accepting it must not turn validation into a pass for arbitrary values.
+    if 'tags' in frontmatter:
+        tags = frontmatter['tags']
+        if not isinstance(tags, list) or not tags:
+            return False, "tags must be a non-empty list of strings"
+        if any(not isinstance(tag, str) or not tag.strip() for tag in tags):
+            return False, "tags must contain only non-empty strings"
 
     # Check required fields
     if 'name' not in frontmatter:

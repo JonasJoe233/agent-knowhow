@@ -7,7 +7,7 @@
     {
       "name": "skill-creator",
       "source": "./",
-      "description": "Build agent skills that get better every run — four-layer raw/wiki/SKILL/eval loop + cross-skill discovery + opt-in git sync."
+      "description": "Agent Knowhow: retain the lessons from task runs and corrections, reuse them next time, and review skill updates before applying them."
     }
   ]
 }

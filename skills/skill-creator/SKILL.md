@@ -1,10 +1,10 @@
 ---
 name: skill-creator
 description: |
-  创建新 skill、改进现有 skill、运行评估测试 skill 性能。
-  触发词：创建 skill、新建 skill、魔改 skill、优化 skill、测试 skill、create skill、improve skill、edit skill、optimize skill description。
-  确定性触发（直接执行）：用户明确说要创建/修改/优化某个 skill。
-  非确定性触发（先问）：用户说"把这个流程固化下来"——询问："要把它做成一个 skill 吗？"
+  Agent Knowhow：把任务经验沉淀为可复用知识与技能。
+  触发词：创建 skill、改进 skill、测试 skill、给技能加经验沉淀、保存这次纠正、让下次任务复用经验、经验回流、create skill、improve skill、retain a correction、reuse past lessons、add experience retention。
+  确定性触发（直接执行）：用户明确要求创建、修改、评估技能，或将任务中的经验和纠正保存供后续复用。
+  非确定性触发（先问）：用户只说“记住这个”且未指定技能或工作流时，先确认经验应保存到哪里。
 tags:
   - skill-creator
 ---
@@ -33,22 +33,27 @@ tags:
 | [[skill-creator/scripts/run_loop.py\|scripts/run_loop.py]]                       | Description 优化循环                         |
 | [[skill-creator/scripts/utils.py\|scripts/utils.py]]                             | 工具函数                                     |
 | [[skill-creator/scripts/discover.py\|scripts/discover.py]]                       | 跨 skill 关联发现（扫描 meta.md 计算 topic 重叠度）   |
+| [[skill-creator/references/experience-retention\|references/experience-retention.md]] | 给已有技能接入经验保留、纠错回流与读取步骤 |
+| [[skill-creator/assets/images/experience-loop.svg\|experience-loop.svg]] | 公开首次体验流程图源 |
+| [[skill-creator/assets/images/experience-loop.png\|experience-loop.png]] | 公开首次体验配图 |
 | `raw/`                                                                           | 每次 skill 创建/优化的归档（input.md + summary.md） |
 | [[skill-creator/scripts/check_meta]] | (待补充用途说明) |
 | [[skill-creator/README]] | (待补充用途说明) |
 
-# Skill Creator
+# Agent Knowhow
 
-创建新 skill 并迭代优化的工具。整体流程：
+让 Agent 复用做过的经验。
 
-- 明确 skill 要做什么、怎么做
-- 写 skill 草稿（遵循下方「Skill 创作规范」）
-- 设计测试 prompt，运行 claude-with-skill
-- 和用户一起评估结果（定性 + 定量）
-- 根据反馈重写，循环直到满意
-- 优化 description 触发准确性
+本 skill 的安装标识仍为 `skill-creator`。
+它支持创建和评估技能，也能给已有技能接入经验沉淀。
 
-遇到用户已有草稿的情况，直接从评估/迭代步骤切入。用户说"不用跑那么多 eval，随便搞搞"也可以灵活处理。
+如果用户要保存纠正、接入经验保留或复用既有结论，先读取 `references/experience-retention.md`。
+这条路径从用户已用的一个技能开始。
+先检查现有归档，再保存来源与纠错依据。
+技能规则的改动经过评估与用户审阅。
+
+如果用户要创建新技能或评估草稿，使用下方创作与评估流程。
+不要用一次归档代替评估，也不要把保存经验说成模型已经学会。
 
 ## 运行环境与路径约定（作为插件安装时）
 

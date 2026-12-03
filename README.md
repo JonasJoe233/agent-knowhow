@@ -1,271 +1,147 @@
-# skill-creator
+# Agent Knowhow
 
-*[中文说明](README.zh-CN.md)*
+**Keep the lessons. Reuse them next time.**
 
-**A workbench for building agent skills that get better every time they run.**
+A Claude Code plugin that turns task findings and your corrections into reusable knowledge and skills.
 
-Most agent setups treat each run as disposable. The agent does the work, you correct it,
-the correction lives in a chat log nobody reads again, and three weeks later you correct
-the same thing. This repo is my answer to that: a four-layer loop where raw execution
-traces are archived, distilled into a persistent knowledge base, compiled back into the
-executable skill, and gated by evaluation before anything ships.
+You corrected your agent last week. A new session should be able to use that lesson.
+Agent Knowhow keeps the source, consolidates the lesson into a local wiki, and helps the next task use it.
+Changes to skill instructions go through evaluation and your review.
 
-The mechanism has been running in this repo since `2026-06-08` —
-`git log --reverse` is the receipt. In August 2026, Google Research published
-[WikiSkill](https://arxiv.org/abs/2608.27454), which formalises a very similar
-separation. The [comparison section](#how-this-relates-to-wikiskill-google-research-2026)
-below maps the two layer by layer, including the one place they meaningfully differ.
+[中文说明](README.zh-CN.md) · [Try one existing skill](#try-one-existing-skill) · [How it works](#how-it-works) · [Contribute](#contribute)
 
----
+![Keep a correction, retain its source, consolidate the lesson, and check reuse in a new session.](skills/skill-creator/assets/images/experience-loop.png)
+
+## Who it is for
+
+You already use Claude Code for repeated work: release notes, weekly reports, research, spreadsheets, or code review.
+You want the next task to start from what you learned last time, while keeping the knowledge in files you own.
 
 ## Install
 
-This repo is both a Claude Code plugin and its own marketplace. From inside Claude Code:
+Run these in Claude Code:
 
-```
+```text
 /plugin marketplace add JonasJoe233/skill-creator
 /plugin install skill-creator@skill-creator-marketplace
 ```
 
-Once installed, the `skill-creator` skill is available and the (optional) sync
-hooks are registered. The sync layer is **off by default** — see
-[The sync layer](#the-sync-layer-optional-off-by-default) to turn it on.
+The display name is **Agent Knowhow**. The repository, marketplace, and `skill-creator` skill identifiers stay compatible with earlier installs.
+Git sync is off by default. Installation does not automatically retrofit all your existing skills.
 
----
+## Try one existing skill
 
-## The problem it solves
+Pick one workflow you repeat. Paste this into Claude Code, replacing the skill name:
 
-Three failure modes, all of which I hit before building this:
-
-1. **Lessons evaporate.** A skill run discovers something non-obvious — an API quirk, a
-   threshold that actually works, a prompt phrasing that stops the model hedging. Without
-   somewhere to put it, that finding dies with the session.
-2. **Instructions rot upward.** Every lesson gets appended to the skill file until it is
-   900 lines of accumulated scar tissue, and the model stops reading the parts that matter.
-3. **No idea if a change helped.** You rewrite a skill, it feels better, and you have no
-   evidence. The next rewrite undoes the last one.
-
-The four layers exist to separate concerns that get conflated when you only have one file.
-
----
-
-## The four layers
-
-```
-skill-name/
-├── raw/                    # Layer 1 — append-only execution archive
-│   └── YYYY-MM-DD_topic/
-│       ├── input.md        #   what was asked
-│       ├── summary.md      #   3–5 findings from this run
-│       └── <outputs>       #   copies of what was produced
-├── wiki.md                 # Layer 2 — distilled knowledge, LLM-maintained, never hand-edited
-├── SKILL.md                # Layer 3 — the executable skill the agent actually loads
-└── <workspace>/            # Layer 4 — eval runs, benchmarks, A/B comparisons
-    └── iteration-N/
-        └── eval-<name>/
-            ├── with_skill/ | old_skill/
-            └── without_skill/
+```text
+Use the skill-creator skill to add experience retention to my existing [skill name].
+Keep its current behavior. Retain useful findings and corrections with their sources.
+Maintain a wiki and read relevant past lessons before the next task.
+Show me the proposed changes before applying them. Keep remote Git sync disabled.
 ```
 
-| Layer | Write policy | Who maintains it | Why it is separate |
-|---|---|---|---|
-| `raw/` | append-only, never edited | the run itself | evidence must stay immutable or you cannot audit a regression |
-| `wiki.md` | rewritten as understanding improves | the model, across runs | knowledge needs to be *consolidated*, which means overwriting — the opposite policy from evidence |
-| `SKILL.md` | edited deliberately, kept under ~500 lines | me, with the model drafting | the executable layer is a budget, not a landfill |
-| eval gate | per-iteration, disposable | subagents + a human reading the diff | a change without a comparison is a guess |
+Then do one real task. If you correct the agent, ask:
 
-The load order matters as much as the layers. `SKILL.md` metadata is always in context
-(~100 words), the skill body loads on trigger, and bundled resources load only when the
-workflow reaches them. `raw/` is never loaded into context at all — it is there for the
-model to *consult* when compiling the wiki, not to carry around.
+```text
+Save this correction in this skill's archive and wiki for the next task.
+Keep the earlier evidence and explain which conclusion this correction replaces.
+```
 
----
+In a **new conversation**, run a similar task with that skill. Ask the agent to cite the saved lesson and inspect whether the result applies it.
+The first win is a source you can inspect and a lesson actually used in the output.
+If the same mistake recurs, keep that failed run and improve the reading step.
 
-## How this relates to WikiSkill (Google Research, 2026)
+For example, a weekly report confused a cumulative total with that week's change.
+Save the corrected date window and calculation rule. In the next report, check the calculation and its source.
+This is an illustrative trial; the project does not claim a measured success rate for it.
 
-[WikiSkill: Compiling Agent Experience into Persistent Knowledge for Skill Evolution](https://arxiv.org/abs/2608.27454)
-(Tang, Rashtchian, Ferng, Tomkins, Juan, Vu — Google Research, August 2026) argues that
-skill evolution works better when raw experience, accumulated knowledge, and executable
-skills are kept apart, and that the persistent wiki is the component doing the heavy
-lifting — their ablations show removing it degrades results.
+## What you can ask
 
-That is the same bet this repo makes, arrived at independently from the practical
-direction: I was trying to stop re-teaching the same lessons, not to beat a benchmark.
+- **“Add experience retention to this skill.”** Keep the workflow and add an archive, wiki, and reading step.
+- **“Save this correction for next time.”** Retain the source and correction reason, then update the wiki.
+- **“Improve this skill from its past runs.”** Review the evidence, propose instruction changes, and evaluate them.
+- **“Which other skill could use this lesson?”** Discover related skills from declared topics and data dependencies.
+- **“Create a skill from this workflow.”** Turn an already tested workflow into a reusable skill and check its trigger.
 
-| WikiSkill | this repo | match |
+The [retention guide](skills/skill-creator/references/experience-retention.md) defines the first two paths.
+The [skill instructions](skills/skill-creator/SKILL.md) include the authoring and evaluation workflow.
+
+## How it works
+
+The archive keeps execution evidence. The wiki holds current, consolidated knowledge.
+A skill reads the relevant knowledge before a task; proposed instruction changes are evaluated and reviewed.
+These write policies are kept separate, with local Markdown and Git as the storage substrate.
+
+| File or tool | Purpose |
+|---|---|
+| `raw/YYYY-MM-DD_topic/` | Preserve a run's input, findings, sources, and useful outputs. New corrections link to earlier evidence. |
+| `wiki.md` | Consolidate past runs and point to the current conclusions and their sources. |
+| `SKILL.md` | Define the workflow and when to read its knowledge. Keep executable instructions compact. |
+| `meta.md` + `discover.py` | Find other skills that share topics, product scope, or declared data dependencies. |
+| Evaluation viewer | Compare a proposed skill change with a baseline and review the outputs. |
+
+Discovery returns related files; the reading instructions tell the agent what to consult.
+Read the wiki first and inspect raw evidence when needed. Carrying every past run in context is not the goal.
+
+Knowledge is editable, inspectable, and portable. The model is not being retrained.
+A saved lesson can still be wrong or fail to apply, so retain evidence and check the result.
+The evaluation workflow supports assertions and baseline comparisons; human judgment decides whether changes ship.
+
+## Optional Git backup
+
+Local knowledge retention works without a remote repository.
+The optional sync hooks can commit and push files in your configured skills directory.
+They remain disabled unless you opt in.
+
+Configure these options in Claude Code's plugin configuration. Non-sensitive options also appear in `/config` on supported versions:
+
+| Option | Default | Purpose |
 |---|---|---|
-| raw execution experience | `raw/YYYY-MM-DD_topic/` archives | direct |
-| persistent knowledge base (wiki) | `wiki.md`, model-maintained, cross-run index + accumulated observations | direct |
-| executable skills | `SKILL.md` + `scripts/` + `references/` | direct |
-| continuous consolidation of experience into the wiki | archiving is the mandatory last step of every skill's workflow | direct |
-| skill update gated by validation-set score | skill update gated by eval assertions **plus my judgement** | **differs** |
+| `syncEnabled` | `false` | Enable the Git sync hooks. |
+| `skillsDir` | `~/.claude/skills` | Directory containing the skills you manage. |
+| `proxy` | Empty | Optional proxy for Git network access. |
+| `keychainItem` | Empty | Optional macOS Keychain item used when `GH_TOKEN` is absent. |
 
-**The honest difference:** WikiSkill closes the loop automatically — a validation score
-decides whether an updated skill replaces the incumbent. My gate has a person in it. That
-is not because automation is unnecessary; it is because my per-skill sample size is single
-digits and I have no labelled validation set, so an automated score would be noise
-dressed as evidence. So this is the front half of self-evolution running in production,
-with the back half deliberately left manual until the data supports closing it.
+When enabled, the edit hook stages changes in the owning Git repository, commits them, and pushes a branch with an upstream.
+That worker currently stages the repository's changes and may run `git pull --rebase` before pushing.
+The session-start sweep catches generated files under `raw/` and reports other changes.
+Use a dedicated skill repository and review [the sync scripts](scripts/) before opting in.
+Credential values are passed through the subprocess environment rather than command arguments.
 
-The other difference worth naming: the paper optimises skills for benchmark tasks with
-checkable answers. Most of my skills produce documents, spreadsheets and diagrams where
-"correct" is partly taste. The eval harness here therefore measures the objective parts
-(structure, formula errors, template fidelity, trigger accuracy) and routes the rest to a
-side-by-side viewer for a human read, rather than pretending a grader can score prose.
+## Developer checks
 
----
+Python 3.10+ and PyYAML are required for the helper scripts.
+The description optimization workflow also needs the `claude` CLI.
+Baseline comparisons require subagents; a single run alone does not establish improvement.
 
-## The loop
-
-1. **Capture intent.** Usually the workflow already happened in the conversation — extract
-   the tools used, the step order, and every place the user corrected the agent, then
-   confirm the gaps rather than inventing them.
-2. **Draft the skill** against a fixed house spec: frontmatter with bilingual trigger
-   words and an explicit split between *act immediately* and *confirm first*; a file-index
-   table as the first section; the archive step wired into the workflow's last step.
-3. **Run evals in parallel.** For each test case, one subagent with the skill and one
-   without (or against a snapshot of the previous version), launched in the same turn so
-   they finish together. Assertions get drafted while the runs are in flight.
-4. **Grade, aggregate, and show the diff** in a local viewer. Objective assertions get
-   scored by a grader subagent; an analyst pass looks for patterns the aggregate hides.
-5. **Improve by generalising from feedback** — not by patching the specific test case.
-   `ALWAYS` and `NEVER` in a skill file are treated as a yellow flag, usually meaning the
-   underlying reason wasn't explained.
-6. **Archive and compile.** `raw/` gets this run's input and findings; `wiki.md` gets
-   rewritten to absorb them. This is mandatory, not a nice-to-have — it is the step that
-   makes the next run start smarter.
-7. **Optimise the description** last, since the description is the only thing deciding
-   whether the skill triggers at all: 20 should-trigger / should-not-trigger queries, then
-   an optimisation loop against the same model that will run in production.
-
-## Quick start
+From the repository root:
 
 ```bash
-# the helper scripts live with the skill
-cd skills/skill-creator
-
-# structural sanity check on a skill
-python -m scripts.quick_validate <path/to/skill>
-
-# see how related skills overlap by topic (defaults to ~/.claude/skills)
-python3 scripts/discover.py <skill-name> --skills-dir ~/.claude/skills
-
-# aggregate one eval iteration into a benchmark
-python -m scripts.aggregate_benchmark <workspace>/iteration-1 --skill-name <name>
-
-# open the review viewer for that iteration
-python eval-viewer/generate_review.py <workspace>/iteration-1 \
-  --skill-name <name> --benchmark <workspace>/iteration-1/benchmark.json
+python3 skills/skill-creator/scripts/quick_validate.py skills/skill-creator
+python3 -m unittest discover -s tests -v
 ```
 
-Requires Python 3.10+ and the `claude` CLI for the description-optimisation loop. Subagents
-are needed for the parallel eval step; without them the loop degrades gracefully to
-sequential runs with no baseline.
+For related-skill discovery:
 
-## Layout
-
-```
-skill-creator/                       # the repo = plugin + its own marketplace
-├── .claude-plugin/
-│   ├── plugin.json                  # manifest + userConfig (sync options)
-│   └── marketplace.json             # makes this repo installable as a marketplace
-├── skills/
-│   └── skill-creator/               # the skill itself
-│       ├── SKILL.md                 # the spec every skill in the system is held to
-│       ├── meta.md                  # topic/data declarations for cross-skill discovery
-│       ├── wiki.md                  # accumulated lessons (starter template)
-│       ├── agents/                  # grader / comparator / analyzer subagent prompts
-│       ├── scripts/                 # quick_validate, discover, run_eval, run_loop, ...
-│       ├── references/schemas.md    # evals.json / grading.json contracts
-│       └── eval-viewer/             # local HTML review UI
-├── hooks/hooks.json                 # registers the (opt-in) sync hooks
-└── scripts/                         # the sync layer (off by default)
-    ├── _synclib.py                  # shared config/git/credential helpers
-    ├── skill-autopush.py            # PostToolUse: commit+push edited skills
-    ├── skill-sweep.py               # SessionStart worker: archive raw/ catch-up
-    └── skill-sweep-launch.py        # SessionStart entry: surface + detach worker
+```bash
+python3 skills/skill-creator/scripts/discover.py your-skill --skills-dir ~/.claude/skills
 ```
 
-## The sync layer (optional, off by default)
+The validator accepts the `tags` extension used by this project's skill format and rejects malformed tag lists.
+See [schemas](skills/skill-creator/references/schemas.md) for evaluation data and [the viewer](skills/skill-creator/eval-viewer/) for comparing runs.
 
-Layer 1 (`raw/`) is only durable if it actually leaves your laptop. The plugin
-ships a small automation layer that commits skill changes to git and pushes them
-for you — closing the gap where a run archives a finding locally and it never
-reaches a remote.
+## Contribute
 
-Two hooks, both **disabled until you opt in**:
-
-- **PostToolUse (`Write|Edit`)** — when you edit a file under your skills dir,
-  commit it in the nearest git repo and push if that branch has an upstream.
-- **SessionStart** — a fast, detached sweep that catches files a skill produced
-  via scripts (which never trigger the edit hook). Conservative rule: it only
-  auto-commits changes under a skill's `raw/` dir; anything else is reported, not
-  touched.
-
-Enable and configure it in `/plugin` → this plugin → config, or via the
-`userConfig` fields in the manifest:
-
-| Option | Default | Meaning |
-|---|---|---|
-| `syncEnabled` | `false` | Master switch. Off = hooks self-exit, zero side effects. |
-| `skillsDir` | `~/.claude/skills` | The only directory the sync layer ever touches. |
-| `proxy` | `""` | Optional HTTP(S) proxy for git network ops. |
-| `keychainItem` | `""` | macOS Keychain item to read `GH_TOKEN` from, if not already in the environment. |
-
-**Git layout is auto-detected** — no strategy flag. If `skillsDir` itself is a
-git repo, everything lives in one repo; if each skill subdirectory is its own
-repo, each is synced independently. Credentials come from the `GH_TOKEN`
-environment variable first (works on any OS); the Keychain item is an optional
-macOS fallback. Tokens are only ever passed through the subprocess environment,
-never written into command arguments or logs.
-
-> **Security note.** Plugin hooks run on your machine for every matching event as
-> soon as the plugin is enabled — not only when the skill is invoked. That is why
-> the sync layer is off by default and its `matcher` is scoped to `Write|Edit`.
-> Read `scripts/*.py` before enabling; it is deliberately small.
-
-## Design notes
-
-**Why the wiki is model-maintained and hand-editing is banned.** The moment I edit it by
-hand, it becomes my notes rather than the agent's memory, and the model stops trusting it
-as a source. Consolidation is the model's job; my job is the gate.
-
-**Why `raw/` is append-only.** It is the only layer that can prove a regression. If runs
-can be rewritten, the audit trail is decorative.
-
-**Why every skill declares topics in `meta.md`.** Skills that share topics tend to be
-edited together; the discovery script surfaces those pairs so a change in one prompts a
-check of the other, instead of the two drifting apart silently.
-
-**What I would change.** The gate is the interesting frontier: building enough labelled
-cases per skill to let a score decide, at least for the skills whose output is objectively
-checkable. That is the step that turns this from assisted evolution into the automatic
-kind.
-
-## Adding archiving to an existing skill
-
-Retrofitting a skill that already exists takes two files and one paragraph. Create a `raw/`
-directory and an empty `wiki.md`, then append a closing step to that skill's `SKILL.md`
-instructing it to create the dated archive folder with its two notes — `input.md` for what
-was asked, `summary.md` for the 3-5 findings — and then read `wiki.md` back to update the
-index and the cross-run accumulation.
-
-To join cross-skill discovery as well, add a `meta.md` declaring the skill's topics,
-product scope, and the data it produces and consumes. Keep the topics specific: generic
-words like "report" or "document" inflate the overlap score and drag unrelated skills into
-context. Then run discovery once to inspect the result, followed by the validation script —
-exit code zero is the pass mark, not a suggestion.
+Start with a workflow you actually repeat. Share a minimal, anonymized example:
+what was corrected, what was retained, and whether a later task used the lesson.
+Failed reuse cases are useful: they show where capture, consolidation, routing, or application broke.
+Open an [issue](https://github.com/JonasJoe233/skill-creator/issues) or a pull request with the example and your proposed fix.
+Keep user archives, credentials, and private work data out of submissions.
 
 ## Credits
 
-The four-layer separation was influenced by Andrej Karpathy's public thinking on agents
-accumulating durable knowledge rather than restarting cold each session, and converges
-with [WikiSkill](https://arxiv.org/abs/2608.27454) (Google Research, 2026), which arrived
-at the same separation from the research side and supplies the empirical case for it.
-
-The original design sketch (in Chinese, drawn 2026-06-08) mapping the LLM-wiki idea onto
-a coding-agent skill system is in
-[README.zh-CN.md](README.zh-CN.md#与-wikiskillgoogle-research2026的关系).
+Adapted from Anthropic's [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator).
+The persistent-knowledge design was inspired by Andrej Karpathy's [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
 ## License
 
