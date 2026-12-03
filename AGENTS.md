@@ -7,6 +7,9 @@ This checkout is the public Claude Code plugin.
 - `skills/skill-creator/` contains the skill, its tools, and its retention guide.
 - `scripts/` and `hooks/` contain optional Git sync; keep it disabled by default.
 - `tests/` contains focused Python regression tests. Run with unittest discovery.
+- `docs/index.html` is the public landing page; keep it self-contained and bilingual.
+- `docs/development.md` holds the detailed development and sync documentation.
+- The public repository is agent-knowhow; legacy plugin identifiers remain compatible.
 - Public diagrams live in `skills/skill-creator/assets/images/`.
 - User archives belong in their configured skills directory or plugin data directory.
 - Never place user archives, credentials, private work examples, or local paths here.

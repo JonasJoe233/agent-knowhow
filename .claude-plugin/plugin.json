@@ -1,14 +1,14 @@
 {
   "name": "skill-creator",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "displayName": "Agent Knowhow",
   "description": "Keep the lessons. Reuse them next time. Retain task findings and corrections as local knowledge, reuse them across runs and related skills, and review skill changes with evaluations.",
   "author": {
     "name": "Jonas",
     "url": "https://github.com/JonasJoe233"
   },
-  "homepage": "https://github.com/JonasJoe233/skill-creator",
-  "repository": "https://github.com/JonasJoe233/skill-creator",
+  "homepage": "https://jonasjoe233.github.io/agent-knowhow/",
+  "repository": "https://github.com/JonasJoe233/agent-knowhow",
   "license": "MIT",
   "keywords": [
     "agent-memory",
