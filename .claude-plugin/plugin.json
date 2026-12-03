@@ -1,6 +1,6 @@
 {
-  "name": "skill-creator",
-  "version": "1.1.1",
+  "name": "agent-knowhow",
+  "version": "2.0.0",
   "displayName": "Agent Knowhow",
   "description": "Keep the lessons. Reuse them next time. Retain task findings and corrections as local knowledge, reuse them across runs and related skills, and review skill changes with evaluations.",
   "author": {

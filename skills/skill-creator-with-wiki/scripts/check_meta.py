@@ -2,7 +2,7 @@
 """
 meta.md 质量检查器 —— 验收 skill 关联声明的唯一判卷标准。
 
-用法: python3 ~/.claude/skills/skill-creator/scripts/check_meta.py
+用法: python3 ~/.claude/skills/skill-creator-with-wiki/scripts/check_meta.py
 退出码 0 = 全过；非 0 = 有项不达标（每项都打印原因）。
 
 三项检查：

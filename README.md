@@ -24,15 +24,15 @@ Install inside Claude Code:
 
 ```text
 /plugin marketplace add JonasJoe233/agent-knowhow
-/plugin install skill-creator@skill-creator-marketplace
+/plugin install agent-knowhow@agent-knowhow-marketplace
 ```
 
-The install identifiers retain their original names for compatibility.
+Use the full command below to invoke the wiki-enabled skill explicitly.
 
 Then ask Claude Code:
 
 ```text
-Use the skill-creator skill to add experience retention to my existing [skill name].
+/agent-knowhow:skill-creator-with-wiki Add experience retention to my existing [skill name].
 Keep its current behavior. Save useful findings and corrections with their sources.
 Maintain a wiki and read relevant lessons before the next task.
 Show proposed changes before applying them. Keep remote Git sync disabled.
@@ -49,6 +49,6 @@ What did you correct? What did the next run use? Where did reuse fail?
 [Share a use case](https://github.com/JonasJoe233/agent-knowhow/issues) or propose a fix.
 Keep private work data out of submissions.
 
-[Retention guide](skills/skill-creator/references/experience-retention.md) · [Development and optional Git sync](docs/development.md)
+[Retention guide](skills/skill-creator-with-wiki/references/experience-retention.md) · [Development and optional Git sync](docs/development.md) · [Migrate from 1.x](docs/migration.md)
 
 Adapted from Anthropic [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator), inspired by Karpathy [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f). MIT.

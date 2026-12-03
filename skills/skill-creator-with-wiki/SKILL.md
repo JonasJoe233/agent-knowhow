@@ -1,50 +1,51 @@
 ---
-name: skill-creator
+name: skill-creator-with-wiki
 description: |
   Agent Knowhow：把任务经验沉淀为可复用知识与技能。
-  触发词：创建 skill、改进 skill、测试 skill、给技能加经验沉淀、保存这次纠正、让下次任务复用经验、经验回流、create skill、improve skill、retain a correction、reuse past lessons、add experience retention。
+  触发词：Agent Knowhow、skill-creator-with-wiki、创建 skill、改进 skill、测试 skill、给技能加经验沉淀、保存这次纠正、让下次任务复用经验、经验回流、create skill、improve skill、retain a correction、reuse past lessons、add experience retention。
   确定性触发（直接执行）：用户明确要求创建、修改、评估技能，或将任务中的经验和纠正保存供后续复用。
   非确定性触发（先问）：用户只说“记住这个”且未指定技能或工作流时，先确认经验应保存到哪里。
 tags:
-  - skill-creator
+  - skill-creator-with-wiki
 ---
 
 ## 目录文件说明
 
 | 文件/目录                                                                            | 作用                                       |
 | -------------------------------------------------------------------------------- | ---------------------------------------- |
-| [[skill-creator/SKILL\|SKILL.md]]                                                | Skill 主文件（本文件）                           |
-| [[skill-creator/meta\|meta.md]]                                                  | 关联声明：topics/product_scope/data 字段，供 `_discover.py` 自动计算与其他 skill 的关联关系 |
-| [[skill-creator/wiki\|wiki.md]]                                                  | 历次 skill 创建记录索引（LLM 维护）                  |
-| [[skill-creator/agents/analyzer\|agents/analyzer.md]]                            | 分析 benchmark 结果的子 Agent 指令               |
-| [[skill-creator/agents/comparator\|agents/comparator.md]]                        | 盲测 A/B 对比的子 Agent 指令                     |
-| [[skill-creator/agents/grader\|agents/grader.md]]                                | 评估 assertions 的子 Agent 指令                |
-| [[skill-creator/references/schemas\|references/schemas.md]]                      | evals.json / grading.json 等 JSON 结构定义    |
-| [[skill-creator/eval-viewer/generate_review.py\|eval-viewer/generate_review.py]] | 生成 eval 查看器的脚本                           |
-| [[skill-creator/eval-viewer/viewer.html\|eval-viewer/viewer.html]]               | Eval 查看器 HTML 模板                         |
-| [[skill-creator/assets/eval_review.html\|assets/eval_review.html]]               | Description 优化评测 HTML 模板                 |
-| [[skill-creator/scripts/__init__.py\|scripts/__init__.py]]                       | 脚本包初始化                                   |
-| [[skill-creator/scripts/aggregate_benchmark.py\|scripts/aggregate_benchmark.py]] | 聚合 benchmark 结果                          |
-| [[skill-creator/scripts/generate_report.py\|scripts/generate_report.py]]         | 生成评估报告                                   |
-| [[skill-creator/scripts/improve_description.py\|scripts/improve_description.py]] | 优化 skill description                     |
-| [[skill-creator/scripts/package_skill.py\|scripts/package_skill.py]]             | 打包 skill                                 |
-| [[skill-creator/scripts/quick_validate.py\|scripts/quick_validate.py]]           | 快速校验 skill 结构                            |
-| [[skill-creator/scripts/run_eval.py\|scripts/run_eval.py]]                       | 运行单次评估                                   |
-| [[skill-creator/scripts/run_loop.py\|scripts/run_loop.py]]                       | Description 优化循环                         |
-| [[skill-creator/scripts/utils.py\|scripts/utils.py]]                             | 工具函数                                     |
-| [[skill-creator/scripts/discover.py\|scripts/discover.py]]                       | 跨 skill 关联发现（扫描 meta.md 计算 topic 重叠度）   |
-| [[skill-creator/references/experience-retention\|references/experience-retention.md]] | 给已有技能接入经验保留、纠错回流与读取步骤 |
-| [[skill-creator/assets/images/experience-loop.svg\|experience-loop.svg]] | 公开首次体验流程图源 |
-| [[skill-creator/assets/images/experience-loop.png\|experience-loop.png]] | 公开首次体验配图 |
+| [[skill-creator-with-wiki/SKILL\|SKILL.md]]                                                | Skill 主文件（本文件）                           |
+| [[skill-creator-with-wiki/meta\|meta.md]]                                                  | 关联声明：topics/product_scope/data 字段，供 `_discover.py` 自动计算与其他 skill 的关联关系 |
+| [[skill-creator-with-wiki/wiki\|wiki.md]]                                                  | 历次 skill 创建记录索引（LLM 维护）                  |
+| [[skill-creator-with-wiki/agents/analyzer\|agents/analyzer.md]]                            | 分析 benchmark 结果的子 Agent 指令               |
+| [[skill-creator-with-wiki/agents/comparator\|agents/comparator.md]]                        | 盲测 A/B 对比的子 Agent 指令                     |
+| [[skill-creator-with-wiki/agents/grader\|agents/grader.md]]                                | 评估 assertions 的子 Agent 指令                |
+| [[skill-creator-with-wiki/references/schemas\|references/schemas.md]]                      | evals.json / grading.json 等 JSON 结构定义    |
+| [[skill-creator-with-wiki/eval-viewer/generate_review.py\|eval-viewer/generate_review.py]] | 生成 eval 查看器的脚本                           |
+| [[skill-creator-with-wiki/eval-viewer/viewer.html\|eval-viewer/viewer.html]]               | Eval 查看器 HTML 模板                         |
+| [[skill-creator-with-wiki/assets/eval_review.html\|assets/eval_review.html]]               | Description 优化评测 HTML 模板                 |
+| [[skill-creator-with-wiki/scripts/__init__.py\|scripts/__init__.py]]                       | 脚本包初始化                                   |
+| [[skill-creator-with-wiki/scripts/aggregate_benchmark.py\|scripts/aggregate_benchmark.py]] | 聚合 benchmark 结果                          |
+| [[skill-creator-with-wiki/scripts/generate_report.py\|scripts/generate_report.py]]         | 生成评估报告                                   |
+| [[skill-creator-with-wiki/scripts/improve_description.py\|scripts/improve_description.py]] | 优化 skill description                     |
+| [[skill-creator-with-wiki/scripts/package_skill.py\|scripts/package_skill.py]]             | 打包 skill                                 |
+| [[skill-creator-with-wiki/scripts/quick_validate.py\|scripts/quick_validate.py]]           | 快速校验 skill 结构                            |
+| [[skill-creator-with-wiki/scripts/run_eval.py\|scripts/run_eval.py]]                       | 运行单次评估                                   |
+| [[skill-creator-with-wiki/scripts/run_loop.py\|scripts/run_loop.py]]                       | Description 优化循环                         |
+| [[skill-creator-with-wiki/scripts/utils.py\|scripts/utils.py]]                             | 工具函数                                     |
+| [[skill-creator-with-wiki/scripts/discover.py\|scripts/discover.py]]                       | 跨 skill 关联发现（扫描 meta.md 计算 topic 重叠度）   |
+| [[skill-creator-with-wiki/references/experience-retention\|references/experience-retention.md]] | 给已有技能接入经验保留、纠错回流与读取步骤 |
+| [[skill-creator-with-wiki/assets/images/experience-loop.svg\|experience-loop.svg]] | 公开首次体验流程图源 |
+| [[skill-creator-with-wiki/assets/images/experience-loop.png\|experience-loop.png]] | 公开首次体验配图 |
 | `raw/`                                                                           | 每次 skill 创建/优化的归档（input.md + summary.md） |
-| [[skill-creator/scripts/check_meta]] | (待补充用途说明) |
-| [[skill-creator/README]] | (待补充用途说明) |
+| [[skill-creator-with-wiki/scripts/check_meta]] | (待补充用途说明) |
 
 # Agent Knowhow
 
 让 Agent 复用做过的经验。
 
-本 skill 的安装标识仍为 `skill-creator`。
+本 skill 名为 `skill-creator-with-wiki`。
+明确调用：`/agent-knowhow:skill-creator-with-wiki`。
+此名称与官方 `skill-creator` 分开。
 它支持创建和评估技能，也能给已有技能接入经验沉淀。
 
 如果用户要保存纠正、接入经验保留或复用既有结论，先读取 `references/experience-retention.md`。
@@ -59,9 +60,9 @@ tags:
 
 本 skill 以 Claude Code 插件形式分发，涉及三类路径，别混：
 
-- **本 skill 自带的工具脚本**：在 `${CLAUDE_PLUGIN_ROOT}/skills/skill-creator/`（下文凡调 `scripts/`、`eval-viewer/` 都从这里取；`${CLAUDE_PLUGIN_ROOT}` 由 Claude Code 注入，更新时会变，别往里写状态）。
+- **本 skill 自带的工具脚本**：在 `${CLAUDE_PLUGIN_ROOT}/skills/skill-creator-with-wiki/`（下文凡调 `scripts/`、`eval-viewer/` 都从这里取；`${CLAUDE_PLUGIN_ROOT}` 由 Claude Code 注入，更新时会变，别往里写状态）。
 - **你为用户创建/管理的 skill**：落在**用户的 skills 目录** `<skillsDir>`，默认 `~/.claude/skills/`；若用户在插件配置里改了 `skillsDir` 以配置为准。
-- **本 skill 自身的归档（raw/wiki）**：写到 `${CLAUDE_PLUGIN_DATA}/skill-creator/`（跨更新保留、可写）。
+- **本 skill 自身的归档（raw/wiki）**：写到 `${CLAUDE_PLUGIN_DATA}/skill-creator-with-wiki/`（跨更新保留、可写）。
 
 ---
 
@@ -168,7 +169,7 @@ data_consumes: [消费数据类型]
 
 运行关联发现：
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/skill-creator/scripts/discover.py" <skill-name> --skills-dir <skillsDir>
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/skill-creator-with-wiki/scripts/discover.py" <skill-name> --skills-dir <skillsDir>
 ```
 
 ### 5. 版本持久化（由插件同步层处理）
@@ -304,7 +305,7 @@ skill-name/
 
 1. **评分** — 生成 grader 子 Agent（读 `agents/grader.md`），评估每个 assertion。将结果保存到每个运行目录的 `grading.json`。grading.json 的 expectations 数组必须使用 `text`、`passed`、`evidence` 字段。
 
-2. **聚合到 benchmark** — 从 skill-creator 目录运行：
+2. **聚合到 benchmark** — 从 skill-creator-with-wiki 目录运行：
    ```bash
    python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name>
    ```
@@ -313,7 +314,7 @@ skill-name/
 
 4. **启动查看器：**
    ```bash
-   nohup python "${CLAUDE_PLUGIN_ROOT}/skills/skill-creator/eval-viewer/generate_review.py" \
+   nohup python "${CLAUDE_PLUGIN_ROOT}/skills/skill-creator-with-wiki/eval-viewer/generate_review.py" \
      <workspace>/iteration-N \
      --skill-name "my-skill" \
      --benchmark <workspace>/iteration-N/benchmark.json \
@@ -421,11 +422,11 @@ python -m scripts.package_skill <path/to/skill-folder>
 
 skill 创建/优化完成后执行：
 
-1. 在 `${CLAUDE_PLUGIN_DATA}/skill-creator/raw/YYYY-MM-DD_<skill-name>/` 下创建（用插件数据目录，跨更新保留；不要写进 `${CLAUDE_PLUGIN_ROOT}`，那里更新即丢）：
+1. 在 `${CLAUDE_PLUGIN_DATA}/skill-creator-with-wiki/raw/YYYY-MM-DD_<skill-name>/` 下创建（用插件数据目录，跨更新保留；不要写进 `${CLAUDE_PLUGIN_ROOT}`，那里更新即丢）：
    - `input.md`：创建/优化的 skill 名称、用户需求摘要、迭代次数
    - `summary.md`：最终 skill 的核心设计决策（3-5条）
 
-2. 读取 `${CLAUDE_PLUGIN_DATA}/skill-creator/wiki.md` 并更新：
+2. 读取 `${CLAUDE_PLUGIN_DATA}/skill-creator-with-wiki/wiki.md` 并更新：
    - 索引表追加本次记录（日期 / skill 名 / 操作类型 / 核心变化）
    - wiki.md 由 LLM 维护，不要手动编辑
 

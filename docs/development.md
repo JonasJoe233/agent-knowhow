@@ -53,18 +53,18 @@ Baseline comparisons require subagents; a single run alone does not establish im
 From the repository root:
 
 ```bash
-python3 skills/skill-creator/scripts/quick_validate.py skills/skill-creator
+python3 skills/skill-creator-with-wiki/scripts/quick_validate.py skills/skill-creator-with-wiki
 python3 -m unittest discover -s tests -v
 ```
 
 For related-skill discovery:
 
 ```bash
-python3 skills/skill-creator/scripts/discover.py your-skill --skills-dir ~/.claude/skills
+python3 skills/skill-creator-with-wiki/scripts/discover.py your-skill --skills-dir ~/.claude/skills
 ```
 
 The validator accepts the `tags` extension used by this project's skill format and rejects malformed tag lists.
-See [schemas](../skills/skill-creator/references/schemas.md) for evaluation data and [the viewer](../skills/skill-creator/eval-viewer/) for comparing runs.
+See [schemas](../skills/skill-creator-with-wiki/references/schemas.md) for evaluation data and [the viewer](../skills/skill-creator-with-wiki/eval-viewer/) for comparing runs.
 
 ## Contribute
 

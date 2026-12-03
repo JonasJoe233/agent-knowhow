@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-_synclib.py — shared helpers for the skill-creator plugin's sync layer.
+_synclib.py — shared helpers for the Agent Knowhow plugin's sync layer.
 
 Design rules (why it is built this way):
 - The sync layer is OFF unless the user explicitly sets syncEnabled=true in the
@@ -61,7 +61,7 @@ def build_env():
 def data_dir():
     """Writable, update-stable dir for logs/state."""
     d = os.environ.get("CLAUDE_PLUGIN_DATA", "").strip()
-    d = d or os.path.expanduser("~/.claude/skill-creator-sync")
+    d = d or os.path.expanduser("~/.claude/agent-knowhow-sync")
     os.makedirs(d, exist_ok=True)
     return d
 

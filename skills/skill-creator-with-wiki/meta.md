@@ -1,5 +1,5 @@
 ---
-skill: skill-creator
+skill: skill-creator-with-wiki
 topics: [skill创建, skill优化, 评估, benchmark, description优化, 触发词]
 product_scope: []
 data_produces: [SKILL.md, meta.md, wiki.md, evals.json, benchmark报告]

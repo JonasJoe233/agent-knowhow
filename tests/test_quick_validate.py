@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "skill-creator"
+SKILL = ROOT / "skills" / "skill-creator-with-wiki"
 spec = importlib.util.spec_from_file_location(
     "quick_validate", SKILL / "scripts" / "quick_validate.py"
 )

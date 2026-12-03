@@ -27,15 +27,15 @@ Agent Knowhow 把任务中的发现与纠正留下来。
 
 ```text
 /plugin marketplace add JonasJoe233/agent-knowhow
-/plugin install skill-creator@skill-creator-marketplace
+/plugin install agent-knowhow@agent-knowhow-marketplace
 ```
 
-安装命令中的旧插件标识用于兼容已有用户。
+安装后使用下方完整命令，调用带 wiki 的技能。
 
 然后，把这段话发给 Claude Code：
 
 ```text
-使用 skill-creator 技能，为我的 [技能名称] 加入经验沉淀。
+/agent-knowhow:skill-creator-with-wiki 为我的 [技能名称] 加入经验沉淀。
 保留原有功能。
 保存任务中的发现、纠正和来源。
 维护 wiki，在下次任务前读取有用的经验。
@@ -56,7 +56,7 @@ Agent Knowhow 把任务中的发现与纠正留下来。
 [分享使用例子](https://github.com/JonasJoe233/agent-knowhow/issues)，或提交修改。
 不要提交私有工作数据。
 
-[经验沉淀指南](skills/skill-creator/references/experience-retention.md) · [开发与可选 Git 同步](docs/development.md)
+[经验沉淀指南](skills/skill-creator-with-wiki/references/experience-retention.md) · [开发与可选 Git 同步](docs/development.md) · [旧版迁移](docs/migration.md)
 
 基于 Anthropic [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) 改造。
 受 Karpathy [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) 启发。MIT。

@@ -8,7 +8,7 @@ A new archive alone is not proof of reuse.
 1. Identify the user's target skill and its writable directory. Read its `SKILL.md`,
    existing rules, `wiki.md`, and relevant references before proposing changes.
    Use the configured skillsDir. Plugin-owned memory goes in
-   `${CLAUDE_PLUGIN_DATA}/skill-creator/`, never in the installed plugin cache.
+   `${CLAUDE_PLUGIN_DATA}/skill-creator-with-wiki/`, never in the installed plugin cache.
 2. Show the proposed edits and ask the user to review them before changing that
    skill's instructions. Keep its current behavior and explicit permission boundaries.
 3. Add an archive closing step if missing. Each run writes a dated `raw/` entry

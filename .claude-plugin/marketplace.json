@@ -1,11 +1,11 @@
 {
-  "name": "skill-creator-marketplace",
+  "name": "agent-knowhow-marketplace",
   "owner": {
     "name": "Jonas"
   },
   "plugins": [
     {
-      "name": "skill-creator",
+      "name": "agent-knowhow",
       "source": "./",
       "description": "Agent Knowhow: retain the lessons from task runs and corrections, reuse them next time, and review skill updates before applying them."
     }
